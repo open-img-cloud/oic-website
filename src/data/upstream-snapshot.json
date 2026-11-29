@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-11-23",
+  "fetched_at": "2026-11-29",
   "eol": {
     "almalinux": {
       "8": {
@@ -114,12 +114,6 @@
       }
     },
     "fedora": {
-      "39": {
-        "eoasFrom": null,
-        "eolFrom": "2024-11-26",
-        "eoesFrom": null,
-        "isEol": true
-      },
       "40": {
         "eoasFrom": null,
         "eolFrom": "2025-05-13",
@@ -337,8 +331,8 @@
     },
     "ubuntu": {
       "26.10": {
-        "eoasFrom": "2027-07-01",
-        "eolFrom": "2027-07-01",
+        "eoasFrom": "2027-07-15",
+        "eolFrom": "2027-07-15",
         "eoesFrom": null,
         "isEol": false
       },
