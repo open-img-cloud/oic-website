@@ -36,7 +36,7 @@
 #
 # Images built per OpenStack series (openstack_series: true) offer every published
 # maintained series in the catalog quick panel, not only latest/. The maintained series
-# are read at build time from openstack/releases (data/series_status.yaml), with
+# are read at build time from openstack/releases (openstack_releases/data/series_status.yaml), with
 # src/data/upstream-snapshot.json as the fallback when it cannot be fetched.
 
 images:

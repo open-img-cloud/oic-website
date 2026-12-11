@@ -217,7 +217,7 @@ export function loadImages(): ImageEntry[] {
 
 /** Series status published by the OpenStack release team (releases.openstack.org). */
 export const OPENSTACK_SERIES_URL =
-  "https://opendev.org/openstack/releases/raw/branch/master/data/series_status.yaml";
+  "https://opendev.org/openstack/releases/raw/branch/master/openstack_releases/data/series_status.yaml";
 
 async function fetchMaintainedSeries(): Promise<MaintainedSeries[] | null> {
   const res = await timedFetch(OPENSTACK_SERIES_URL, {

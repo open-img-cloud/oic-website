@@ -14,7 +14,7 @@ import { parse as parseYaml } from "yaml";
 const UA = "openimages.cloud-site";
 const EOL_API = "https://endoflife.date/api/v1/products";
 const SERIES_URL =
-  "https://opendev.org/openstack/releases/raw/branch/master/data/series_status.yaml";
+  "https://opendev.org/openstack/releases/raw/branch/master/openstack_releases/data/series_status.yaml";
 const OUT = "src/data/upstream-snapshot.json";
 // Releases that ended more than this long ago are left out (unless images.yaml names them).
 const KEEP_EOL_DAYS = 2 * 365;
