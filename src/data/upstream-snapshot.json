@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-11",
+  "fetched_at": "2026-12-13",
   "eol": {
     "almalinux": {
       "8": {
@@ -270,6 +270,12 @@
       }
     },
     "opensuse": {
+      "16.1": {
+        "eoasFrom": null,
+        "eolFrom": "2028-11-30",
+        "eoesFrom": null,
+        "isEol": false
+      },
       "16.0": {
         "eoasFrom": null,
         "eolFrom": "2027-10-31",
@@ -349,14 +355,14 @@
         "isEol": false
       },
       "25.10": {
-        "eoasFrom": "2026-07-01",
-        "eolFrom": "2026-07-01",
+        "eoasFrom": "2026-07-09",
+        "eolFrom": "2026-07-09",
         "eoesFrom": null,
         "isEol": true
       },
       "25.04": {
-        "eoasFrom": "2026-01-17",
-        "eolFrom": "2026-01-17",
+        "eoasFrom": "2026-01-15",
+        "eolFrom": "2026-01-15",
         "eoesFrom": null,
         "isEol": true
       },
