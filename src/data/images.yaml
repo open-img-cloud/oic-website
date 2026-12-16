@@ -134,6 +134,7 @@ images:
     format: qcow2
     arch: x86_64
     tags: [openstack, proxmox, cloud-init, uefi, signed]
+    logo: azure-linux.svg
     status_note: "New in the catalog: published as a preview until it has passed a few releases of the runtime contract."
 
   - os_name: alpaquita-linux
