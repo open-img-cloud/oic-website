@@ -129,7 +129,7 @@ images:
     repo: open-img-cloud/azure-linux-4
     upstream_homepage: https://github.com/microsoft/azurelinux
     login_user: azurelinux
-    latest_version: "4-2026101604"
+    latest_version: "4-2026121501"
     format: qcow2
     arch: x86_64
     tags: [openstack, proxmox, cloud-init, uefi, signed]
