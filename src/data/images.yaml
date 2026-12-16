@@ -135,6 +135,27 @@ images:
     tags: [openstack, proxmox, cloud-init, uefi, signed]
     logo: azure-linux.svg
 
+  - os_name: azure-linux-3
+    title: Azure Linux 3
+    os_distro: azurelinux
+    os_version: "3"
+    tagline: Microsoft's previous cloud distribution, kernel 6.6 LTS, outside Azure.
+    description: |
+      Cloud-init-ready, signed Azure Linux 3 qcow2 image built from
+      Microsoft's official minimal-os base disk (VHDX on MCR, checked
+      against its content digest), converted to qcow2 with cloud-init,
+      qemu-guest-agent and a virtio initramfs added. UEFI only: the
+      upstream disk is Hyper-V Gen2. Prefer Azure Linux 4 for new
+      deployments.
+    repo: open-img-cloud/azure-linux-3
+    upstream_homepage: https://github.com/microsoft/azurelinux
+    login_user: azurelinux
+    latest_version: "3.0.20261207"
+    format: qcow2
+    arch: x86_64
+    tags: [openstack, proxmox, cloud-init, uefi, signed]
+    logo: azure-linux.svg
+
   - os_name: alpaquita-linux
     title: Alpaquita Linux
     os_distro: alpaquita
