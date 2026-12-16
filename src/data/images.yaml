@@ -117,7 +117,6 @@ images:
 
   - os_name: azure-linux-4
     title: Azure Linux 4
-    status: preview
     os_distro: azurelinux
     os_version: "4"
     tagline: Microsoft's Fedora-derived cloud distribution, outside Azure.
@@ -130,12 +129,11 @@ images:
     repo: open-img-cloud/azure-linux-4
     upstream_homepage: https://github.com/microsoft/azurelinux
     login_user: azurelinux
-    latest_version: "4-2026101604"
+    latest_version: "4-2026121501"
     format: qcow2
     arch: x86_64
     tags: [openstack, proxmox, cloud-init, uefi, signed]
     logo: azure-linux.svg
-    status_note: "New in the catalog: published as a preview until it has passed a few releases of the runtime contract."
 
   - os_name: alpaquita-linux
     title: Alpaquita Linux
