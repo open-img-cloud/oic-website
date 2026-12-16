@@ -115,6 +115,28 @@ images:
     tags: [openstack, proxmox, cloud-init, signed]
     logo: amazon.svg
 
+  - os_name: azure-linux-4
+    title: Azure Linux 4
+    status: preview
+    os_distro: azurelinux
+    os_version: "4"
+    tagline: Microsoft's Fedora-derived cloud distribution, outside Azure.
+    description: |
+      Cloud-init-ready, signed Azure Linux 4 qcow2 image built from
+      Microsoft's official minimal-os base disk (VHDX on MCR, checked
+      against its content digest), converted to qcow2 with cloud-init
+      and qemu-guest-agent added. UEFI only: the upstream disk is
+      Hyper-V Gen2.
+    repo: open-img-cloud/azure-linux-4
+    upstream_homepage: https://github.com/microsoft/azurelinux
+    login_user: azurelinux
+    latest_version: "4-2026101604"
+    format: qcow2
+    arch: x86_64
+    tags: [openstack, proxmox, cloud-init, uefi, signed]
+    logo: azure-linux.svg
+    status_note: "New in the catalog: published as a preview until it has passed a few releases of the runtime contract."
+
   - os_name: alpaquita-linux
     title: Alpaquita Linux
     os_distro: alpaquita
