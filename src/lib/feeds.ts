@@ -120,7 +120,7 @@ export function atom(opts: {
   <link rel="self" type="application/atom+xml" href="${esc(opts.selfUrl)}"/>
   <link rel="alternate" type="text/html" href="${esc(opts.pageUrl)}"/>
   <updated>${esc(updated)}</updated>
-  <author><name>Open Image Cloud</name><uri>${SITE}/</uri></author>
+  <author><name>Open Images Cloud</name><uri>${SITE}/</uri></author>
   <icon>${SITE}/favicon-32.png</icon>
 ${opts.entries.map(entryXml).join("\n")}
 </feed>

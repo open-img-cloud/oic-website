@@ -22,6 +22,6 @@
 
 </g>
   <text x="430" y="275.4" font-family="JetBrains Mono" font-weight="500" font-size="17" letter-spacing="2.3800000000000003" fill="#7f93b5">SIGNED · REPRODUCIBLE · OPEN SOURCE</text>
-  <text x="430" y="345.24" font-family="Inter" font-weight="600" font-size="72" letter-spacing="-1.8" fill="#f2f5fb">Open Image Cloud</text>
+  <text x="430" y="345.24" font-family="Inter" font-weight="600" font-size="72" letter-spacing="-1.8" fill="#f2f5fb">Open Images Cloud</text>
   <text x="430" y="402.24" font-family="Inter" font-weight="400" font-size="30" fill="#aab8d0">Verifiable cloud images for OpenStack &amp; Proxmox</text>
 </svg>
