@@ -9,7 +9,7 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Brand blue (the cloud accent of the Open Images Cloud logo). */
+  /* Brand blue (the cloud accent of the Open Images logo). */
   --color-brand-50: oklch(0.97 0.015 252);
   --color-brand-100: oklch(0.93 0.035 252);
   --color-brand-200: oklch(0.86 0.07 252);
