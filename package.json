@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Public website for the Open Image Cloud project (openimages.cloud)",
+  "description": "Public website for the Open Images Cloud project (openimages.cloud)",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=24"

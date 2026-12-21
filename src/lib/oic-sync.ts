@@ -4,7 +4,7 @@ export const OIC_SYNC_REPO = "https://github.com/open-img-cloud/oic-sync";
 export const OIC_SYNC_README = `${OIC_SYNC_REPO}#readme`;
 
 const SITE = "https://openimages.cloud";
-const publisher = { "@type": "Organization", name: "Open Image Cloud", url: `${SITE}/` };
+const publisher = { "@type": "Organization", name: "Open Images Cloud", url: `${SITE}/` };
 
 /** BreadcrumbList for a page under /oic-sync/ (the overview itself when `page` is omitted). */
 export function breadcrumb(page?: { name: string; path: string }) {
@@ -36,7 +36,7 @@ export function techArticle(a: {
     url: `${SITE}${a.path}`,
     inLanguage: "en",
     about: a.about.map((name) => ({ "@type": "Thing", name })),
-    isPartOf: { "@type": "WebSite", name: "Open Image Cloud", url: `${SITE}/` },
+    isPartOf: { "@type": "WebSite", name: "Open Images Cloud", url: `${SITE}/` },
     author: publisher,
     publisher,
     mentions: {

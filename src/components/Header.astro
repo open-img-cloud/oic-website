@@ -25,10 +25,10 @@ const currentPath = Astro.url.pathname;
     <a
       href="/"
       class="text-ink flex items-center gap-2.5 font-semibold tracking-tight"
-      aria-label="Open Image Cloud, home"
+      aria-label="Open Images Cloud, home"
     >
       <Logo class="h-8 w-8" />
-      <span class="hidden sm:inline">Open Image Cloud</span>
+      <span class="hidden sm:inline">Open Images Cloud</span>
     </a>
     <nav class="flex items-center gap-1 text-sm" aria-label="Main">
       {links.map((link) => {
@@ -56,8 +56,8 @@ const currentPath = Astro.url.pathname;
         ]}
         aria-label={
           stars
-            ? `Open Image Cloud on GitHub, ${stars} star${stars === 1 ? "" : "s"}`
-            : "Open Image Cloud on GitHub"
+            ? `Open Images Cloud on GitHub, ${stars} star${stars === 1 ? "" : "s"}`
+            : "Open Images Cloud on GitHub"
         }
         title={stars ? "GitHub stars across all open-img-cloud repositories" : undefined}
       >

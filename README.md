@@ -20,7 +20,7 @@
   <a href="https://github.com/open-img-cloud/oic-website/issues">Report an issue</a>
 </p>
 
-Public website for the [Open Image Cloud](https://github.com/open-img-cloud) project: landing page and image catalog, served at <https://openimages.cloud>.
+Public website for the [Open Images Cloud](https://github.com/open-img-cloud) project: landing page and image catalog, served at <https://openimages.cloud>.
 
 ## What
 
