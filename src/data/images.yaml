@@ -10,7 +10,9 @@
 #   <os_name>/<version>/MANIFEST-<variant>.json  (with variant)
 #
 # Optional presentation fields:
-#   status       stable (default) | archive | preview  (IMAGE_STANDARDS.md §I)
+#   status       stable (default) | archive | preview  (IMAGE_STANDARDS.md §I). Left out,
+#                an image whose `eol` names a release goes to archive by itself at the
+#                first build after that release's end of life (note prefixed with the date)
 #   status_note  one-line banner on the image page (known issue, advice); support
 #                dates come from `eol`, not from here
 #   eol          { product, release } on https://endoflife.date: support dates and the

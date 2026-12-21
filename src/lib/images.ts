@@ -464,9 +464,16 @@ export async function enrichImage(
           seriesUntil: seriesOf(r.version)?.until ?? null,
         }))
     : [{ ...latest, seriesName: null, seriesUntil: null }];
+  // An image pinned to an upstream release whose support has ended goes to the archive on its
+  // own at the next build (the catalog is rebuilt daily), unless images.yaml sets a status.
+  const autoArchived = !image.status && !!support && !support.followsReleases && support.isEol;
+  const endedOn = support?.securityUntil ? ` on ${formatDate(support.securityUntil)}` : "";
   return {
     ...image,
-    status: image.status ?? "stable",
+    status: image.status ?? (autoArchived ? "archive" : "stable"),
+    status_note: autoArchived
+      ? [`Upstream support ended${endedOn}.`, image.status_note].filter(Boolean).join(" ")
+      : image.status_note,
     latest,
     previous,
     quick,
