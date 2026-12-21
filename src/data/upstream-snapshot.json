@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-13",
+  "fetched_at": "2026-12-20",
   "eol": {
     "almalinux": {
       "8": {
@@ -173,6 +173,12 @@
       "15": {
         "eoasFrom": null,
         "eolFrom": "2029-12-31",
+        "eoesFrom": null,
+        "isEol": false
+      },
+      "15.2": {
+        "eoasFrom": null,
+        "eolFrom": "2027-09-30",
         "eoesFrom": null,
         "isEol": false
       },
