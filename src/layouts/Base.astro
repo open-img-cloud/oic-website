@@ -11,12 +11,12 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Atom feed of this page (e.g. one image), listed next to the catalog-wide one. */
   feed?: { href: string; title: string };
-  /** Append " · Open Images Cloud" to the title (off where it would push it past 60 characters). */
+  /** Append " · Open Images" to the title (off where it would push it past 60 characters). */
   brand?: boolean;
 }
 
 const { title, description, ogImage = "/img/og.png", jsonLd, brand = true, feed } = Astro.props;
-const fullTitle = title === "Open Images Cloud" || !brand ? title : `${title} · Open Images Cloud`;
+const fullTitle = title === "Open Images" || !brand ? title : `${title} · Open Images`;
 const desc =
   description ??
   "Signed, reproducible, cloud-init-ready qcow2 images for OpenStack and Proxmox. Built in the open, verifiable by anyone.";
@@ -40,7 +40,7 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
     <link
       rel="alternate"
       type="application/atom+xml"
-      title="Open Images Cloud: new image versions"
+      title="Open Images: new image versions"
       href="/feed.xml"
     />
     {feed && (
@@ -48,7 +48,7 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
     )}
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
-    <meta property="og:site_name" content="Open Images Cloud" />
+    <meta property="og:site_name" content="Open Images" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />

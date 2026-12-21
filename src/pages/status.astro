@@ -7,7 +7,7 @@ import { loadBuildStatus, UNKNOWN_RUN, type RunInfo } from "~/lib/status";
 
 const title = "Image freshness and build status";
 const description =
-  "Latest version, build date and age of every Open Images Cloud image, with the result of its last release and upstream watch runs. Rebuilt daily.";
+  "Latest version, build date and age of every Open Images image, with the result of its last release and upstream watch runs. Rebuilt daily.";
 
 /** Older than this, a row is highlighted (fine as long as upstream has not released). */
 const STALE_DAYS = 45;
@@ -69,7 +69,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
     description,
     url: "https://openimages.cloud/status/",
     dateModified: asOf,
-    isPartOf: { "@type": "WebSite", name: "Open Images Cloud", url: "https://openimages.cloud/" },
+    isPartOf: { "@type": "WebSite", name: "Open Images", url: "https://openimages.cloud/" },
   }}
 >
   <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
