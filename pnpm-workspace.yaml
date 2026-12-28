@@ -9,5 +9,7 @@ overrides:
   yaml: ^2.8.3
   # Security: minimatch <11.0.1 (via eslint's @eslint/config-array, dev only).
   "minimatch@>=7.0.0 <11.0.1": ^11.0.1
-  # Security: css-what <8.1.0 (via svgo > css-select 6, used by astro). No 7.x fix.
+  # Security: css-what <8.1.0 and domutils <4.1.0 (via svgo 4.1.0 > css-select 6, used by
+  # astro). css-select 7 depends on the fixed css-what 8 and domutils 4.
+  "css-select@<7.0.0": ^7.0.0
   "css-what@<8.1.0": ^8.1.0
