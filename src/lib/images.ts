@@ -334,10 +334,13 @@ async function exists(target: string): Promise<boolean> {
 
 /**
  * "9.8-20260525.0" → "9.8", "13-20261103-2651" → "13", "24.04-20261017" → "24.04",
- * "26.7.11p3", formerly "26.7.9_3" (OPNsense hotfix) → "26.7.11", "26.7.9".
+ * "26.7.11p3", formerly "26.7.9_3" (OPNsense hotfix) → "26.7.11", "26.7.9",
+ * "26.11.3810.c0e0185d28c3" (NixOS channel build) → "26.11".
  */
 export function deriveOsVersion(image: ImageEntry): string | null {
   if (image.os_version !== undefined) return image.os_version;
+  const nixos = /^(\d{2}\.\d{2})\.\d+\.[0-9a-f]{12}$/.exec(image.latest_version);
+  if (nixos) return nixos[1];
   const head = image.latest_version.split("-")[0].replace(/(?:_|p)\d+$/, "");
   return /^\d+(\.\d+)*$/.test(head) ? head : null;
 }

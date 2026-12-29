@@ -1,7 +1,8 @@
 /**
  * Build state of the image repositories for /status/, read from the GitHub API once per build:
  * two calls per repository (last release run, last upstream watch run) and one search for the
- * open upstream bump pull requests. GITHUB_TOKEN raises the rate limit when set (the deploy
+ * open upstream bump pull requests. A release that only failed its runtime smoke, which runs after
+ * publication, is looked up in the smoke-catalog.yml runs, where the test is run again alone. GITHUB_TOKEN raises the rate limit when set (the deploy
  * passes it); without it, or when GitHub fails, every value degrades to "unknown".
  */
 import { GITHUB_ORG } from "~/lib/github";
@@ -11,6 +12,12 @@ const TIMEOUT_MS = 10_000;
 const CONCURRENCY = 6;
 /** Release runs looked at to find the last one on main or a tag (test runs use branches). */
 const RELEASE_RUNS_PAGE = 20;
+/** Where published images are tested again without a rebuild, one job per image or variant. */
+const RETEST_REPO = `${GITHUB_ORG}/.github`;
+const RETEST_WORKFLOW = "smoke-catalog.yml";
+/** Test runs looked at for a retest: each costs one call, shared by all images. */
+const RETEST_RUNS_PAGE = 10;
+const SMOKE_STEP = /^runtime smoke/i;
 
 export type RunState = "success" | "failure" | "cancelled" | "running" | "none" | "unknown";
 
@@ -19,6 +26,8 @@ export interface RunInfo {
   url: string | null;
   /** Start of the run (ISO 8601). */
   at: string | null;
+  /** The release failed its runtime smoke, and `url` is the later run where the test passed. */
+  retested?: boolean;
 }
 
 export interface RepoStatus {
@@ -31,7 +40,14 @@ export interface PendingBump {
   url: string;
 }
 
+interface WorkflowJob {
+  name: string;
+  conclusion: string | null;
+  steps?: { name: string; conclusion: string | null }[];
+}
+
 interface WorkflowRun {
+  id: number;
   status: string;
   conclusion: string | null;
   html_url: string;
@@ -45,11 +61,14 @@ const NONE: RunInfo = { state: "none", url: null, at: null };
 
 /** Set once GitHub refuses a call (rate limit): later calls are skipped, not retried. */
 let rateLimited = false;
+/** Calls made, logged to keep an eye on the quota. */
+let calls = 0;
 
 type ApiResult = { ok: true; data: unknown } | { ok: false; status: number | null };
 
 async function api(path: string): Promise<ApiResult> {
   if (rateLimited) return { ok: false, status: null };
+  calls++;
   const headers: Record<string, string> = {
     accept: "application/vnd.github+json",
     "user-agent": "openimages-ci",
@@ -93,11 +112,64 @@ function runInfo(run: WorkflowRun): RunInfo {
   return { state, url: run.html_url, at };
 }
 
+async function runJobs(repo: string, runId: number): Promise<WorkflowJob[] | null> {
+  const res = await api(`/repos/${repo}/actions/runs/${runId}/jobs?per_page=100`);
+  return res.ok ? ((res.data as { jobs?: WorkflowJob[] }).jobs ?? []) : null;
+}
+
+interface Retest {
+  run: WorkflowRun;
+  jobs: WorkflowJob[];
+}
+
+let retests: Promise<Retest[]> | null = null;
+
+/** Finished smoke-catalog.yml runs on main, newest first; read once, on the first failed smoke. */
+async function loadRetests(): Promise<Retest[]> {
+  const res = await api(
+    `/repos/${RETEST_REPO}/actions/workflows/${RETEST_WORKFLOW}/runs?branch=main&status=completed&per_page=${RETEST_RUNS_PAGE}`,
+  );
+  if (!res.ok) return [];
+  const runs = (res.data as { workflow_runs?: WorkflowRun[] }).workflow_runs ?? [];
+  return Promise.all(
+    runs.map(async (run) => ({ run, jobs: (await runJobs(RETEST_REPO, run.id)) ?? [] })),
+  );
+}
+
+/**
+ * The later test run that clears a failed release, or null. Only when every failed step of the
+ * release is the runtime smoke (the image was published), and when the latest test of the image
+ * passed for all its variants (jobs "<image>" or "<image>/<variant>", the image being named as
+ * its repository).
+ */
+async function passedRetest(repo: string, release: WorkflowRun): Promise<RunInfo | null> {
+  const imageId = repo.slice(repo.indexOf("/") + 1);
+  const failedJobs = (await runJobs(repo, release.id))?.filter((j) => j.conclusion === "failure");
+  if (!failedJobs?.length) return null;
+  const smokeOnly = failedJobs.every((job) => {
+    const failed = (job.steps ?? []).filter((s) => s.conclusion === "failure");
+    return failed.length > 0 && failed.every((s) => SMOKE_STEP.test(s.name));
+  });
+  if (!smokeOnly) return null;
+  const since = Date.parse(release.run_started_at ?? release.created_at);
+  retests ??= loadRetests();
+  for (const { run, jobs } of await retests) {
+    if (Date.parse(run.run_started_at ?? run.created_at) <= since) continue;
+    const own = jobs.filter((j) => j.name === imageId || j.name.startsWith(`${imageId}/`));
+    if (own.length === 0) continue;
+    return own.every((j) => j.conclusion === "success")
+      ? { ...runInfo(run), state: "success", retested: true }
+      : null;
+  }
+  return null;
+}
+
 async function lastRun(
   repo: string,
   workflow: string,
   perPage: number,
   pick: (run: WorkflowRun) => boolean = () => true,
+  onFailure: (run: WorkflowRun) => Promise<RunInfo | null> = async () => null,
 ): Promise<RunInfo> {
   const res = await api(
     `/repos/${repo}/actions/workflows/${workflow}/runs?per_page=${perPage}&exclude_pull_requests=true`,
@@ -105,7 +177,9 @@ async function lastRun(
   if (!res.ok) return res.status === 404 ? NONE : UNKNOWN;
   const runs = (res.data as { workflow_runs?: WorkflowRun[] }).workflow_runs ?? [];
   const run = runs.find(pick);
-  return run ? runInfo(run) : NONE;
+  if (!run) return NONE;
+  const info = runInfo(run);
+  return (info.state === "failure" && (await onFailure(run))) || info;
 }
 
 /**
@@ -119,6 +193,7 @@ async function repoStatus(repo: string): Promise<RepoStatus> {
       "release.yml",
       RELEASE_RUNS_PAGE,
       (r) => r.head_branch === "main" || /^v\d/.test(r.head_branch ?? ""),
+      (r) => passedRetest(repo, r),
     ),
     lastRun(repo, "watch.yml", 1),
   ]);
@@ -147,15 +222,13 @@ export interface BuildStatus {
   repos: Map<string, RepoStatus>;
   /** null when the search failed: upstream state unknown. */
   bumps: Map<string, PendingBump> | null;
-  /** Calls made to the GitHub API (logged, to keep an eye on the quota). */
-  calls: number;
 }
 
 async function fetchBuildStatus(repos: string[]): Promise<BuildStatus> {
   const unique = [...new Set(repos)];
   const out = new Map<string, RepoStatus>();
   const queue = [...unique];
-  const bumps = pendingBumps();
+  const pending = pendingBumps();
   await Promise.all(
     Array.from({ length: CONCURRENCY }, async () => {
       for (let repo = queue.shift(); repo; repo = queue.shift()) {
@@ -163,9 +236,9 @@ async function fetchBuildStatus(repos: string[]): Promise<BuildStatus> {
       }
     }),
   );
-  const calls = unique.length * 2 + 1;
-  console.log(`[status] ${unique.length} repositories, up to ${calls} GitHub API calls`);
-  return { repos: out, bumps: await bumps, calls };
+  const bumps = await pending;
+  console.log(`[status] ${unique.length} repositories, ${calls} GitHub API calls`);
+  return { repos: out, bumps };
 }
 
 let cache: Promise<BuildStatus> | null = null;
