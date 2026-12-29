@@ -77,7 +77,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
     <h1 class="text-ink mt-3 text-4xl font-semibold tracking-tight">{title}</h1>
     <p class="text-ink-muted mt-4 max-w-3xl leading-relaxed text-pretty">
       When each image was last built, and how the last runs of its repository went: the release
-      workflow (build, boot test, signature, publication) and the daily upstream watch, which opens
+      workflow (build, signature, publication, boot test) and the daily upstream watch, which opens
       a pull request when upstream publishes a new version. The support column is the end of
       upstream security support of the release, from endoflife.date. As of{" "}
       <time datetime={asOf} class="text-ink font-medium">
@@ -125,7 +125,9 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
     <p class="text-ink-muted mt-4 max-w-3xl text-sm leading-relaxed">
       An old build is not a problem in itself: an image is rebuilt when upstream releases, and some
       distributions publish a few times a year. Age is highlighted after {STALE_DAYS} days so it can
-      be checked against the upstream column; a failed run is what needs attention.
+      be checked against the upstream column; a failed run is what needs attention. "Passed on
+      retest" means the boot test after publication failed first, often because of the test cloud
+      itself, then passed when run again alone on the same published image.
       {status.bumps == null && (
         <> The upstream column is unknown in this build: GitHub did not answer.</>
       )}
@@ -242,7 +244,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
                       href={run.url}
                       title={run.at ? `Started ${run.at}` : undefined}
                     >
-                      {RUN_LABELS[run.state].label}
+                      {run.retested ? "Passed on retest" : RUN_LABELS[run.state].label}
                     </a>
                   ) : (
                     <span class={RUN_LABELS[run.state].cls}>{RUN_LABELS[run.state].label}</span>
