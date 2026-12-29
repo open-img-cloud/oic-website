@@ -268,6 +268,28 @@ export function loadMaintainedSeries(now = new Date()): Promise<MaintainedSeries
   return seriesCache;
 }
 
+/** OpenStack series of a version: "2026.2-r1" is the first rebuild of "2026.2". */
+export function seriesOfVersion(version: string): string {
+  return version.replace(/-r\d+$/, "");
+}
+
+/** Newest published build of each series, from versions.json; empty when it cannot be read. */
+async function newestBuilds(versionsUrl: string): Promise<Map<string, string>> {
+  const newest = new Map<string, string>();
+  const res = await timedFetch(versionsUrl);
+  if (!res?.ok) return newest;
+  try {
+    const doc = (await res.json()) as { versions?: { version: string }[] };
+    const versions = (doc.versions ?? [])
+      .map((v) => v.version)
+      .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+    for (const v of versions) newest.set(seriesOfVersion(v), v);
+  } catch {
+    console.warn(`[images] ${versionsUrl} is not valid JSON`);
+  }
+  return newest;
+}
+
 function url(osName: string, version: string, file: string): string {
   return `${IMAGES_BASE_URL}/${osName}/${version}/${file}`;
 }
@@ -442,20 +464,21 @@ export async function enrichImage(
     versionsUrl: hasVersions ? versionsUrl : null,
   });
   const maintained = image.openstack_series ? await loadMaintainedSeries() : [];
-  const seriesOf = (v: string) => maintained.find((m) => m.series === v);
+  const seriesOf = (v: string) => maintained.find((m) => m.series === seriesOfVersion(v));
   const seriesName = (v: string) => seriesOf(v)?.name ?? null;
-  // Maintained series published but not (yet) listed in previous_versions: probe the bucket,
-  // a series that was never built has no manifest and is dropped below.
-  const listed = new Set([image.latest_version, ...(image.previous_versions ?? [])]);
-  const unlisted = image.openstack_series
+  // One release per other maintained series: its newest rebuild (2026.1-r2). Without
+  // versions.json, probe the series itself: one never built has no manifest, dropped below.
+  const builds = image.openstack_series && hasVersions ? await newestBuilds(versionsUrl) : null;
+  const others = image.openstack_series
     ? await Promise.all(
         maintained
-          .filter((m) => !listed.has(m.series))
-          .map((m) => release({ ...image, variants: [] }, m.series)),
+          .filter((m) => m.series !== seriesOfVersion(image.latest_version))
+          .map((m) => release({ ...image, variants: [] }, builds?.get(m.series) ?? m.series)),
       )
     : [];
+  for (const rel of others) attachDownloads(rel.artifacts, imageStats?.files);
   const quick = image.openstack_series
-    ? [latest, ...previous.filter((r) => seriesName(r.version)), ...unlisted]
+    ? [latest, ...others]
         .filter((r, i) => i === 0 || r.artifacts.some((a) => a.fileUrl))
         .sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true }))
         .map((r) => ({

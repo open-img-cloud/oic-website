@@ -265,8 +265,9 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
       </li>
       <li>
         <strong class="text-ink">Upstream</strong>: "New version pending" links to the pull request
-        the watcher opened; merging it publishes the release. Images built per OpenStack series
-        (Octavia amphora) have no watcher.
+        the watcher opened; merging it publishes the release. The OpenStack service images and Cloud
+        Rescue are also rebuilt once a month for security updates (version suffix{" "}
+        <code class="font-mono">-rN</code>).
       </li>
       <li>
         <strong class="text-ink">Last release</strong> is the last run of the release workflow on a
