@@ -56,6 +56,10 @@ const RUN_LABELS: Record<RunInfo["state"], { label: string; cls: string }> = {
   unknown: { label: "Unknown", cls: "text-ink-faint" },
 };
 
+/** Table cell from lg up, block of the image card below. */
+const cell = "lg:px-3 lg:py-3 lg:align-top";
+const cellLabel = "eyebrow mb-0.5 block lg:hidden";
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 ---
 
@@ -133,48 +137,53 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
       )}
     </p>
 
-    <div class="border-line mt-8 overflow-x-auto rounded-xl border">
-      <table class="w-full min-w-[60rem] text-left text-sm">
+    <div class="border-line mt-8 overflow-hidden rounded-xl border">
+      {/* No horizontal scroll: under lg each row becomes a card, with its labels inside. The
+          roles keep the table semantics that changing display removes. */}
+      <table role="table" class="w-full text-left text-sm max-lg:block">
         <caption class="sr-only">
           Build freshness and last workflow runs of each image, as of{asOfLabel}
         </caption>
-        <thead class="surface-sunken border-line border-b">
-          <tr>
-            <th scope="col" class="eyebrow px-4 py-2.5 font-normal">
+        <thead role="rowgroup" class="surface-sunken border-line border-b max-lg:sr-only">
+          <tr role="row">
+            <th role="columnheader" scope="col" class="eyebrow px-3 py-2.5 font-normal first:pl-4">
               Image
             </th>
-            <th scope="col" class="eyebrow px-4 py-2.5 font-normal">
+            <th role="columnheader" scope="col" class="eyebrow px-3 py-2.5 font-normal first:pl-4">
               Latest
             </th>
-            <th scope="col" class="eyebrow px-4 py-2.5 font-normal">
+            <th role="columnheader" scope="col" class="eyebrow px-3 py-2.5 font-normal first:pl-4">
               Built
             </th>
-            <th scope="col" class="eyebrow px-4 py-2.5 text-right font-normal">
-              Age
-            </th>
-            <th scope="col" class="eyebrow px-4 py-2.5 font-normal">
+            <th role="columnheader" scope="col" class="eyebrow px-3 py-2.5 font-normal first:pl-4">
               Upstream
             </th>
-            <th scope="col" class="eyebrow px-4 py-2.5 font-normal">
+            <th role="columnheader" scope="col" class="eyebrow px-3 py-2.5 font-normal first:pl-4">
               Supported until
             </th>
-            <th scope="col" class="eyebrow px-4 py-2.5 font-normal">
+            <th role="columnheader" scope="col" class="eyebrow px-3 py-2.5 font-normal first:pl-4">
               Last release
             </th>
-            <th scope="col" class="eyebrow px-4 py-2.5 font-normal">
+            <th role="columnheader" scope="col" class="eyebrow px-3 py-2.5 font-normal first:pl-4">
               Last watch
             </th>
           </tr>
         </thead>
-        <tbody class="divide-line divide-y">
+        <tbody role="rowgroup" class="divide-line divide-y max-lg:block">
           {rows.map((r) => (
             <tr
+              role="row"
               class:list={[
+                "max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-4 max-lg:gap-y-3 max-lg:px-4 max-lg:py-4 sm:max-lg:grid-cols-3",
                 r.failed && "bg-[color-mix(in_oklch,var(--bad)_7%,transparent)]",
                 !r.failed && r.stale && "bg-[color-mix(in_oklch,var(--warn)_7%,transparent)]",
               ]}
             >
-              <th scope="row" class="px-4 py-3 font-normal">
+              <th
+                role="rowheader"
+                scope="row"
+                class={`${cell} font-normal max-lg:col-span-full lg:pl-4`}
+              >
                 <a
                   class="text-ink hover:text-accent font-medium"
                   href={`/images/${r.image.os_name}/`}
@@ -187,23 +196,34 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
                   </span>
                 )}
               </th>
-              <td class="text-ink-muted px-4 py-3 font-mono text-xs">{r.image.latest_version}</td>
-              <td class="text-ink-muted px-4 py-3 whitespace-nowrap">
-                {r.image.builtAt ? (
-                  <time datetime={r.image.builtAt}>{formatDate(r.image.builtAt)}</time>
-                ) : (
-                  "unknown"
+              <td role="cell" class={cell}>
+                <span class={cellLabel}>Latest</span>
+                <span class="text-ink-muted font-mono text-xs break-words">
+                  {r.image.latest_version}
+                </span>
+              </td>
+              <td role="cell" class={cell}>
+                <span class={cellLabel}>Built</span>
+                <span class="text-ink-muted block whitespace-nowrap">
+                  {r.image.builtAt ? (
+                    <time datetime={r.image.builtAt}>{formatDate(r.image.builtAt)}</time>
+                  ) : (
+                    "unknown"
+                  )}
+                </span>
+                {r.age != null && (
+                  <span
+                    class:list={[
+                      "block text-xs",
+                      r.stale ? "text-warn font-medium" : "text-ink-faint",
+                    ]}
+                  >
+                    {r.age === 0 ? "today" : `${plural(r.age, "day")} ago`}
+                  </span>
                 )}
               </td>
-              <td
-                class:list={[
-                  "px-4 py-3 text-right font-mono text-xs whitespace-nowrap",
-                  r.stale ? "text-warn font-medium" : "text-ink-muted",
-                ]}
-              >
-                {r.age == null ? "?" : `${r.age} d`}
-              </td>
-              <td class="px-4 py-3">
+              <td role="cell" class={cell}>
+                <span class={cellLabel}>Upstream</span>
                 {r.bump ? (
                   <a class="link" href={r.bump.url} title={r.bump.title}>
                     New version pending
@@ -218,11 +238,12 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
                   <span class="text-ink-faint">Unknown</span>
                 )}
               </td>
-              <td class="px-4 py-3 whitespace-nowrap">
+              <td role="cell" class={cell}>
+                <span class={cellLabel}>Supported until</span>
                 {r.image.support?.securityUntil ? (
-                  <span class="inline-flex items-center gap-2">
+                  <span class="flex flex-col items-start gap-1">
                     <a
-                      class="text-ink-muted hover:underline"
+                      class="text-ink-muted whitespace-nowrap hover:underline"
                       href={r.image.support.sourceUrl}
                       title={`Release ${r.image.support.release}, from endoflife.date`}
                     >
@@ -236,8 +257,12 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
                   <span class="text-ink-faint">n/a</span>
                 )}
               </td>
-              {[r.release, r.watch].map((run) => (
-                <td class="px-4 py-3 whitespace-nowrap">
+              {[
+                { label: "Last release", run: r.release },
+                { label: "Last watch", run: r.watch },
+              ].map(({ label, run }) => (
+                <td role="cell" class={cell}>
+                  <span class={cellLabel}>{label}</span>
                   {run.url ? (
                     <a
                       class:list={["hover:underline", RUN_LABELS[run.state].cls]}
@@ -250,7 +275,9 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
                     <span class={RUN_LABELS[run.state].cls}>{RUN_LABELS[run.state].label}</span>
                   )}
                   {run.at && (
-                    <span class="text-ink-faint ml-1.5 text-xs">{formatDate(run.at)}</span>
+                    <span class="text-ink-faint block text-xs whitespace-nowrap">
+                      {formatDate(run.at)}
+                    </span>
                   )}
                 </td>
               ))}
