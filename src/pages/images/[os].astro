@@ -18,6 +18,7 @@ import {
   loadDownloadStats,
   loadEnrichedImages,
   loadMaintainedSeries,
+  seriesOfVersion,
   shortSha,
   supportText,
   type Artifact,
@@ -46,7 +47,7 @@ const diffTruncated =
 const maintainedSeries = image.openstack_series ? await loadMaintainedSeries() : [];
 const seriesNote = (v: string) => {
   if (!image.openstack_series) return null;
-  const s = maintainedSeries.find((m) => m.series === v);
+  const s = maintainedSeries.find((m) => m.series === seriesOfVersion(v));
   if (!s) return "unmaintained upstream";
   return s.until ? `${s.name}, maintained until ${formatDate(s.until)}` : s.name;
 };

@@ -13,6 +13,7 @@ import {
   CERT_IDENTITY_REGEXP,
   CERT_OIDC_ISSUER,
   IMAGES_BASE_URL,
+  seriesOfVersion,
   type EnrichedImage,
   type Firmware,
 } from "~/lib/images";
@@ -140,10 +141,10 @@ export function glanceProperties(
   return {
     ...glanceOsType(img.os_distro),
     ...(img.os_distro && { os_distro: img.os_distro }),
-    // OpenStack series images: os_version is the series of this artifact (2025.2, 2026.1...),
-    // not the image-level latest one.
+    // OpenStack series images: os_version is the series of this artifact (2026.2 for the
+    // rebuild 2026.2-r1), not the image-level latest one.
     ...(img.openstack_series
-      ? { os_version: a.version }
+      ? { os_version: seriesOfVersion(a.version) }
       : img.os_version && { os_version: img.os_version }),
     ...(img.login_user && { os_admin_user: img.login_user }),
     architecture: a.arch,
