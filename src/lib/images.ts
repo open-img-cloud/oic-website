@@ -312,11 +312,11 @@ async function exists(target: string): Promise<boolean> {
 
 /**
  * "9.8-20260525.0" → "9.8", "13-20261103-2651" → "13", "24.04-20261017" → "24.04",
- * "26.7.9_3" (OPNsense hotfix) → "26.7.9".
+ * "26.7.11p3", formerly "26.7.9_3" (OPNsense hotfix) → "26.7.11", "26.7.9".
  */
 export function deriveOsVersion(image: ImageEntry): string | null {
   if (image.os_version !== undefined) return image.os_version;
-  const head = image.latest_version.split("-")[0].split("_")[0];
+  const head = image.latest_version.split("-")[0].replace(/(?:_|p)\d+$/, "");
   return /^\d+(\.\d+)*$/.test(head) ? head : null;
 }
 

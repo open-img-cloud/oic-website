@@ -616,7 +616,6 @@ images:
   - os_name: freebsd-15
     title: FreeBSD 15
     os_distro: freebsd
-    os_version: "15.1"
     tagline: The BSD operating system, on a ZFS root with cloud-init.
     description: |
       Cloud-init-ready, signed FreeBSD 15 qcow2 image built from the
@@ -642,7 +641,6 @@ images:
   - os_name: freebsd-14
     title: FreeBSD 14
     os_distro: freebsd
-    os_version: "14.5"
     tagline: The BSD operating system, on a ZFS root with cloud-init.
     description: |
       Cloud-init-ready, signed FreeBSD 14 qcow2 image built from the
@@ -671,7 +669,7 @@ images:
     os_purpose: network
     featured: 6
     os_distro: freebsd
-    # os_version: the OPNsense release (26.7.9 from 26.7.9_3), not the FreeBSD one underneath.
+    # os_version: the OPNsense release (26.7.11 from 26.7.11p3), not the FreeBSD one underneath.
     tagline: Open source firewall and router, ready to boot unattended on OpenStack and Proxmox.
     description: |
       Signed OPNsense qcow2 built from the official, signed nano image and
