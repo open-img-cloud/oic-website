@@ -205,9 +205,9 @@ const runtime: { check: string; detail: string; level: Level }[] = [
           </p>
           <p class="mt-3">
             <strong class="text-ink">Known limit:</strong> this test runs right after publication,
-            so a failing release is visible for the time it takes to fix and republish it. Running
-            it before the <code class="font-mono text-sm">latest/</code> alias is updated is on the
-            roadmap.
+            so a failing release can be downloaded under its version number until it is fixed. The{" "}
+            <code class="font-mono text-sm">latest/</code> alias only moves once the test passes,
+            and stays on the previous version otherwise.
           </p>
         </section>
 
